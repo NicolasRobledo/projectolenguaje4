@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Comentarios</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    input, button { margin: 5px 0; padding: 5px; }
+    ul { list-style: none; padding: 0; }
+    li { margin-bottom: 5px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+  </style>
+</head>
+<body>
+
+  <h1>Comentarios</h1>
+
+  <!-- Formulario para enviar un nuevo comentario -->
+  <input type="text" id="comentario" placeholder="Escribe tu comentario">
+  <button onclick="enviarComentario()">Enviar</button>
+
+  <h2>Lista de comentarios:</h2>
+  <ul id="listaComentarios"></ul>
+
+  <script>
+    const API_URL = 'https://robledo.website/comentarios';
+
+    // Función para obtener todos los comentarios
+    async function obtenerComentarios() {
+      try {
+        const response = await fetch(API_URL);
+        const comentarios = await response.json();
+        const lista = document.getElementById('listaComentarios');
+        lista.innerHTML = ''; // Limpiar lista
+        comentarios.forEach(c => {
+          const li = document.createElement('li');
+          li.textContent = `${c.texto} (${new Date(c.fecha).toLocaleString()})`;
+          lista.appendChild(li);
+        });
+      } catch (error) {
+        console.error('Error al obtener comentarios:', error);
+      }
+    }
+
+    // Función para enviar un nuevo comentario
+    async function enviarComentario() {
+      const texto = document.getElementById('comentario').value;
+      if (!texto) return alert('Escribe un comentario antes de enviar.');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texto })
+        });
+        const result = await response.json();
+        console.log('Comentario agregado:', result);
+        document.getElementById('comentario').value = '';
+        obtenerComentarios(); // Refrescar lista
+      } catch (error) {
+        console.error('Error al enviar comentario:', error);
+      }
+    }
+
+    // Cargar comentarios al inicio
+    obtenerComentarios();
+  </script>
+
+</body>
+</html>
+
